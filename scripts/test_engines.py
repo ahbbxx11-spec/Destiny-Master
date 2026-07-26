@@ -1,0 +1,190 @@
+# -*- coding: utf-8 -*-
+"""排盘引擎回归测试。
+
+用法:
+    python3 scripts/test_engines.py
+
+只依赖 lunar-python；紫微部分若未安装 py-iztro 会自动跳过。
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+PASSED = []
+FAILED = []
+SKIPPED = []
+
+
+def check(name, cond, detail=""):
+    (PASSED if cond else FAILED).append(name)
+    print(f"  {'PASS' if cond else 'FAIL'}  {name}{'  ' + detail if detail else ''}")
+
+
+# --------------------------------------------------------------------------
+# 奇门
+# --------------------------------------------------------------------------
+def test_qimen():
+    print("\n[奇门遁甲]")
+    from qimen_calc import (JIAZI, build_dipan, calculate_qimen, determine_ju,
+                            find_futou, paipan)
+
+    check("阳遁一局地盘",
+          build_dipan("阳遁", 1) == {1: "戊", 2: "己", 3: "庚", 4: "辛", 5: "壬",
+                                     6: "癸", 7: "丁", 8: "丙", 9: "乙"})
+    check("阴遁九局地盘",
+          build_dipan("阴遁", 9) == {9: "戊", 8: "己", 7: "庚", 6: "辛", 5: "壬",
+                                     4: "癸", 3: "丁", 2: "丙", 1: "乙"})
+
+    # 三元由符头地支决定，而非当日地支
+    check("符头 乙未->甲午", find_futou("乙未") == "甲午")
+    check("符头 壬寅->己亥", find_futou("壬寅") == "己亥")
+    check("小暑乙未日为上元阴遁八局",
+          determine_ju("小暑", "乙未")[:3] == ("阴遁", 8, "上元"),
+          str(determine_ju("小暑", "乙未")))
+
+    # 旬首时值符归本宫，为伏吟
+    _, s = paipan("阳遁", 1, "甲子")
+    check("阳遁一局甲子时为伏吟", any("伏吟" in x for x in s["盘态"]), str(s["盘态"]))
+    check("甲子时值符天蓬居坎一宫",
+          s["值符星"] == "天蓬" and s["值符所临宫"].startswith("1宫"))
+    check("甲子时值使休门居坎一宫",
+          s["值使门"] == "休门" and s["值使所落宫"].startswith("1宫"))
+
+    # 值符随时干，值使按旬内序数行进
+    p, s = paipan("阳遁", 1, "乙丑")
+    check("乙丑时值符随乙至离九宫", s["值符所临宫"].startswith("9宫"), s["值符所临宫"])
+    check("乙丑时值使休门行一步至艮八宫", s["值使所落宫"].startswith("8宫"), s["值使所落宫"])
+    check("天禽随天芮同宫",
+          any(i["star"] == "天禽" for i in p["8"]["天盘"])
+          and any(i["star"] == "天芮" for i in p["8"]["天盘"]))
+    check("中五宫无门无神", p["5"]["八门"] is None and p["5"]["八神"] is None)
+
+    # 九宫盘面完整性
+    outer = [str(g) for g in range(1, 10) if g != 5]
+    check("八宫俱有门", all(p[g]["八门"] for g in outer))
+    check("八宫俱有神", all(p[g]["八神"] for g in outer))
+    check("八门不重复", len({p[g]["八门"] for g in outer}) == 8)
+    check("八神不重复", len({p[g]["八神"] for g in outer}) == 8)
+    check("九星俱全",
+          {i["star"] for g in outer for i in p[g]["天盘"]} ==
+          {"天蓬", "天芮", "天冲", "天辅", "天禽", "天心", "天柱", "天任", "天英"})
+    check("天盘九干俱全",
+          {i["gan"] for g in outer for i in p[g]["天盘"]} == set("戊己庚辛壬癸丁丙乙"))
+
+    # 遍历全部局数与时辰，确保排盘不塌
+    ok = True
+    for dun in ("阳遁", "阴遁"):
+        for ju in range(1, 10):
+            for idx in range(60):
+                pp, _ = paipan(dun, ju, JIAZI[idx])
+                if len({pp[g]["八门"] for g in outer}) != 8:
+                    ok = False
+    check("1080 组局×时辰排盘自洽", ok)
+
+    out = calculate_qimen("2026-07-27 14:30")
+    check("端到端排盘返回 success", out["status"] == "success")
+    check("端到端含九宫", len(out["palaces"]) == 9)
+    check("端到端含用神定位", "日干（求测人）" in out["yong_shen"])
+
+
+# --------------------------------------------------------------------------
+# 八字
+# --------------------------------------------------------------------------
+def test_bazi():
+    print("\n[八字]")
+    from bazi_calc import calculate_bazi
+
+    d = calculate_bazi("1990-05-04 14:30", "男", 2026)
+    check("四柱正确",
+          d["bazi"] == {"year": "庚午", "month": "庚辰", "day": "己巳", "time": "辛未"},
+          str(d["bazi"]))
+    check("日主为己", d["day_master"] == "己")
+    check("输出地支藏干", d["pillars"]["month"]["hide_gan"] == ["戊", "乙", "癸"])
+    check("日柱十神标为日主", d["pillars"]["day"]["shishen_gan"] == "日主")
+    check("输出命宫身宫胎元",
+          all(d[k] for k in ("ming_gong", "shen_gong", "tai_yuan")))
+    check("输出大运序列", len(d["yun"]["da_yun"]) >= 8)
+    check("大运无空干支", all(e["ganzhi"] for e in d["yun"]["da_yun"]))
+    check("定位到当前大运", d["yun"]["current_da_yun"] == "甲申", str(d["yun"]["current_da_yun"]))
+    check("输出流年", [x["year"] for x in d["yun"]["liu_nian"]][:2] == [2026, 2027])
+
+    # 性别必须真实影响大运顺逆（阳年男顺女逆）
+    male = [e["ganzhi"] for e in calculate_bazi("1990-05-04 14:30", "男", 2026)["yun"]["da_yun"][:3]]
+    female = [e["ganzhi"] for e in calculate_bazi("1990-05-04 14:30", "女", 2026)["yun"]["da_yun"][:3]]
+    check("阳年男顺行", male == ["辛巳", "壬午", "癸未"], str(male))
+    check("阳年女逆行", female == ["己卯", "戊寅", "丁丑"], str(female))
+
+    z = calculate_bazi("1990-05-04 23:30", "男", 2026)
+    check("晚子时给出两派日柱",
+          z["late_zi_note"]["本盘所用（日柱不换日）"] == "己巳"
+          and z["late_zi_note"]["另一派（日柱进为次日）"] == "庚午")
+
+    try:
+        calculate_bazi("1990-05-04 14:30", "x")
+        check("非法性别应报错", False)
+    except ValueError:
+        check("非法性别应报错", True)
+
+
+# --------------------------------------------------------------------------
+# 黄历
+# --------------------------------------------------------------------------
+def test_huangli():
+    print("\n[黄历]")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, os.path.join(root, "huangli-daily-skill", "scripts"))
+    from get_huangli import get_huangli_info
+
+    d = get_huangli_info("2026-07-28")
+    check("脚本可运行", d["status"] == "success")
+    check("干支正确", d["日期"]["干支"].endswith("癸卯日"), d["日期"]["干支"])
+    check("建星与值神为不同字段",
+          d["今日能量"]["十二建星"] == "成日" and d["今日能量"]["值神"] == "天德",
+          f'{d["今日能量"]["十二建星"]} / {d["今日能量"]["值神"]}')
+    check("黄黑道判定", d["今日能量"]["黄黑道"] in ("黄道", "黑道"))
+    check("模板所需字段齐备：吉时", len(d["吉时"]["白天黄道吉时"]) > 0)
+    check("模板所需字段齐备：吉方", bool(d["方位"]["喜神"] and d["方位"]["财神"]))
+    check("模板所需字段齐备：三合六合", bool(d["生肖"]["三合生肖"] and d["生肖"]["六合生肖"]))
+    check("模板所需字段齐备：穿衣与吉数",
+          bool(d["五行穿衣"]["大吉色"] and d["五行穿衣"]["幸运数字"]))
+    # 癸为水，金生水 -> 大吉属金
+    check("五行穿衣取生我者为大吉", d["五行穿衣"]["大吉五行"] == "金", d["五行穿衣"]["大吉五行"])
+
+
+# --------------------------------------------------------------------------
+# 紫微
+# --------------------------------------------------------------------------
+def test_ziwei():
+    print("\n[紫微斗数]")
+    from ziwei_calc import hour_to_time_index
+
+    check("00:xx 为早子时 index 0", hour_to_time_index(0) == 0)
+    check("13:xx 为未时 index 7", hour_to_time_index(13) == 7)
+    check("22:xx 为亥时 index 11", hour_to_time_index(22) == 11)
+    check("23:xx 为晚子时 index 12（不可回绕为 0）", hour_to_time_index(23) == 12)
+
+    from ziwei_calc import calculate_ziwei
+    try:
+        d = calculate_ziwei("1990-05-04 14:30", "男")
+    except ImportError:
+        SKIPPED.append("紫微端到端（未安装 py-iztro）")
+        print("  SKIP  紫微端到端排盘（未安装 py-iztro）")
+        return
+    check("端到端排盘返回 success", d["status"] == "success")
+
+
+if __name__ == "__main__":
+    for fn in (test_qimen, test_bazi, test_huangli, test_ziwei):
+        try:
+            fn()
+        except ImportError as exc:
+            SKIPPED.append(f"{fn.__name__}: {exc}")
+            print(f"  SKIP  {fn.__name__}（缺少依赖：{exc}）")
+
+    print(f"\n通过 {len(PASSED)}，失败 {len(FAILED)}，跳过 {len(SKIPPED)}")
+    if FAILED:
+        for name in FAILED:
+            print(f"  失败：{name}")
+        sys.exit(1)
