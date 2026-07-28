@@ -12,12 +12,14 @@ Destiny Master 是一套专为大型语言模型（如 Claude Code, Antigravity 
 
 ### 1. `mingli-master-skill` (宏观命运推演)
 专精于长线命理预测（“断一生”），整合了**八字、紫微斗数、奇门终身局**三大东方命理体系。
+- **完整八字数据**：四柱干支、地支藏干、十神、纳音、地势（长生十二宫）、旬空、命宫/身宫/胎元，以及**大运序列与流年干支**（性别决定大运顺逆）。
 - **交叉验证**：不仅仅依赖单一体系，而是对比三大体系寻找共振点（如八字显示利创业，紫微显示官禄宫破军化禄，即构成交叉印证）。
 - **五行开运指南**：精准判定八字喜用神，提供包括从事行业、有利方位、穿衣颜色等实操性后天补救方案。
 
 ### 2. `qimen-divining-skill` (微观事件决断)
 专精于短期特定事件的成败预测（“断一事”）。
-- **奇门遁甲排盘**：依据提问时间快速起局，推演事物走向。
+- **完整九宫排盘**：拆补法定局（以符头地支定三元）、转盘法排盘，输出地盘三奇六仪、天盘九星与天盘干、八门、八神，并自动标注**门迫/门制/门义/门和、六仪击刑、入墓、空亡、伏吟/反吟**。
+- **用神自动定位**：日干、时干与开门/生门/景门/伤门/值符/六合/乙庚戊丁等专有用神的落宫由脚本给出，模型只负责判生克、下断语，不参与排盘。
 - **行动决策**：针对事业抉择、寻人寻物、短期投资等提供极具参考价值的进退指导。
 
 ### 3. `huangli-daily-skill` (每日黄历与高情绪价值播报)
@@ -32,13 +34,20 @@ Destiny Master 是一套专为大型语言模型（如 Claude Code, Antigravity 
 
 ```text
 Destiny-Master/
-├── mingli-master-skill/   # 命理大局推演技能包
-├── qimen-divining-skill/  # 奇门断事技能包
-├── huangli-daily-skill/   # 每日黄历推送技能包
-├── knowledge/             # 专家知识库 (包含八字格局、紫微星曜、婚姻财富等专属 Prompt 注入)
-├── scripts/               # 核心底层算法引擎 (bazi_calc.py, ziwei_calc.py, qimen_calc.py)
-└── venv/                  # Python 虚拟环境 (包含 lunar-python, py-iztro 等核心依赖)
+├── mingli-master-skill/          # 命理大局推演技能包
+├── qimen-divining-skill/         # 奇门断事技能包
+├── huangli-daily-skill/          # 每日黄历推送技能包
+│   └── scripts/get_huangli.py    # 黄历数据提取（建星、值神、吉时、吉方、五行穿衣）
+├── knowledge/                    # 专家知识库 (八字格局、事业财富、婚姻健康、奇门理法)
+└── scripts/                      # 核心底层算法引擎
+    ├── bazi_calc.py              # 八字（含藏干、十神、大运、流年）
+    ├── ziwei_calc.py             # 紫微斗数
+    ├── qimen_calc.py             # 奇门遁甲九宫排盘（拆补法定局 + 转盘法）
+    ├── test_engines.py           # 排盘引擎回归测试
+    └── requirements.txt
 ```
+
+> 所有脚本均**在项目根目录执行**，路径相对项目根目录，解释器统一为 `python3`。
 
 **工作流原理**：
 1. Agent 接收用户自然语言提问。
@@ -47,16 +56,33 @@ Destiny-Master/
 4. 挂载 `knowledge/` 下的顶级理法知识库，引导 LLM 以专家的思维链（Chain of Thought）进行内部推演。
 5. 最终输出“去 AI 腔”、极具活人温度的命理咨询报告。
 
+**职责边界（重要）**：盘面数据一律由脚本排定，模型不得自行推算干支、宫位、大运或局数；模型只负责依据 `knowledge/` 的理法**解读**盘面。这条边界同时写入了三个 SKILL.md 与知识库，避免出现“禁止凭空推算”与“凭自身知识推演”互相冲突的指令。
+
 ---
 
 ## 🚀 安装与使用
 
 ### 环境依赖
-项目底层依赖 Python。请确保安装了依赖库：
+项目底层依赖 Python 3.8+。在项目根目录安装依赖：
+
 ```bash
 pip install -r scripts/requirements.txt
 ```
+
 *(核心依赖包括 `lunar-python` 和用于紫微斗数的 `py-iztro`)*
+
+如需隔离环境，可自行创建虚拟环境后再安装；此时请把各 SKILL.md 中的 `python3` 替换为该环境的解释器路径：
+
+```bash
+python3 -m venv venv && source venv/bin/activate
+pip install -r scripts/requirements.txt
+```
+
+### 验证排盘引擎
+```bash
+python3 scripts/test_engines.py
+```
+覆盖奇门定局与九宫排盘（含 1080 组「局 × 时辰」自洽性校验）、八字大运顺逆、黄历字段完整性与紫微时辰索引。未安装 `py-iztro` 时紫微端到端用例会自动跳过。
 
 ### 技能导入
 如果你使用的是支持本地 Skill 挂载的 Agent 系统：
