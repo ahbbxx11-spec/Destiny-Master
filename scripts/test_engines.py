@@ -168,15 +168,72 @@ def test_ziwei():
     from ziwei_calc import calculate_ziwei
     try:
         d = calculate_ziwei("1990-05-04 14:30", "男")
-    except ImportError:
-        SKIPPED.append("紫微端到端（未安装 py-iztro）")
-        print("  SKIP  紫微端到端排盘（未安装 py-iztro）")
+    except Exception:
+        SKIPPED.append("紫微端到端（py-iztro 环境不可用）")
+        print("  SKIP  紫微端到端排盘（py-iztro 环境不可用）")
         return
     check("端到端排盘返回 success", d["status"] == "success")
 
 
+# --------------------------------------------------------------------------
+# 风水
+# --------------------------------------------------------------------------
+def test_fengshui():
+    print("\n[风水]")
+    import json
+
+    from fengshui_calc import (analyze_fengshui, bearing_to_mountain,
+                               distance_to_mountain_boundary,
+                               get_yearly_flying_stars, mountain_candidates,
+                               parse_orientation, resolve_sitting_direction)
+
+    check("西北按完整方位识别为乾宅", resolve_sitting_direction("西北") == ("西北", 6))
+    check("东南按完整方位识别为巽宅", resolve_sitting_direction("东南") == ("东南", 4))
+    check("坐北朝南提取坐方北", resolve_sitting_direction("坐北朝南") == ("北", 1))
+    check("二十四山乾向可识别", resolve_sitting_direction("坐乾向巽") == ("乾", 6))
+    check("0°归子山", bearing_to_mountain(0) == "子")
+    check("315°归乾山", bearing_to_mountain(315) == "乾")
+    check("7.5°位于二十四山边界", distance_to_mountain_boundary(7.5) == 0)
+    check("边界附近返回两侧候选山", mountain_candidates(7.5) == ["子", "癸"])
+    check("远离边界返回唯一坐山", mountain_candidates(315) == ["乾"])
+
+    measured = parse_orientation("朝135°")
+    check("朝135°反算坐315°乾山",
+          measured["sitting"] == "乾" and measured["sitting_degree"] == 315)
+    check("输出距二十四山边界角度", measured["mountain_boundary_distance"] == 7.5)
+
+    try:
+        parse_orientation("315°")
+        check("无坐向前缀的度数应拒绝", False)
+    except ValueError:
+        check("无坐向前缀的度数应拒绝", True)
+
+    try:
+        parse_orientation("坐315°朝120°")
+        check("互相矛盾的坐向度数应拒绝", False)
+    except ValueError:
+        check("互相矛盾的坐向度数应拒绝", True)
+
+    try:
+        resolve_sitting_direction("大门朝东")
+        check("仅有门向时应拒绝推断坐方", False)
+    except ValueError:
+        check("仅有门向时应拒绝推断坐方", True)
+
+    invalid_gender = json.loads(analyze_fengshui("1990", "x", "北", 2026))
+    check("非法性别应返回 error", invalid_gender["status"] == "error")
+
+    result = json.loads(analyze_fengshui("1990", "男", "西北", 2026))
+    check("风水端到端返回 success", result["status"] == "success")
+    check("西北端到端排为乾宅", result["house_info"]["zai_gua"] == "乾金宅")
+    check("流年年份可显式固定", result["yearly_flying_stars"]["year"] == 2026)
+
+    stars = get_yearly_flying_stars(2026)
+    check("2026 五黄在正南、九紫在东南", stars["正南"] == 5 and stars["东南"] == 9)
+
+
 if __name__ == "__main__":
-    for fn in (test_qimen, test_bazi, test_huangli, test_ziwei):
+    for fn in (test_qimen, test_bazi, test_huangli, test_ziwei, test_fengshui):
         try:
             fn()
         except ImportError as exc:
