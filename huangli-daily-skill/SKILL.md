@@ -7,12 +7,12 @@ description: 获取每日黄历宜忌、冲煞与五行穿衣指南，并自动�
 
 当用户要求生成黄历、推送专属通关攻略时，请严格按照以下流程和排版规范执行。
 
-## 1. 获取数据（必须运行脚本，不得凭记忆填写）
+## 1. 获取数据（必须强制运行本地脚本，严禁网络搜索）
 
-使用命令执行工具（Claude Code 中为 `Bash`）运行本技能自带的脚本，它会一次性输出下方模板所需的全部字段：
+你必须使用工具运行本技能自带的 Python 算法脚本获取数据，**绝对严禁使用网络搜索（search_web）来代替本地脚本计算！**
 
 ```bash
-python3 huangli-daily-skill/scripts/get_huangli.py [YYYY-MM-DD]
+./venv/bin/python3 huangli-daily-skill/scripts/get_huangli.py [YYYY-MM-DD]
 ```
 
 * 不带日期参数则取今日；要做“明天的卡片”就显式传入明天的公历日期。
