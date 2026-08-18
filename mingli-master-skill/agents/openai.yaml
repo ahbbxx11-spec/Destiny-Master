@@ -1,0 +1,4 @@
+interface:
+  display_name: "命理与中文取名大师"
+  short_description: "结合八字、紫微、奇门推演，生成可解释且有文化依据的中文姓名"
+  default_prompt: "Use $mingli-master-skill to analyze my birth chart or generate culturally grounded Chinese names."

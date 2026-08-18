@@ -129,6 +129,49 @@ def test_bazi():
 
 
 # --------------------------------------------------------------------------
+# 中文取名
+# --------------------------------------------------------------------------
+def test_name_generator():
+    print("\n[中文取名]")
+    from name_generator import generate_names
+
+    d = generate_names("张", "2024-06-15 10:30", "男", count=8, elements="水,木")
+    check("取名引擎返回 success", d["status"] == "success")
+    check("按要求返回候选数量", len(d["candidates"]) == 8)
+    check("四柱来自八字引擎", set(d["bazi_basis"]["pillars"]) == {"year", "month", "day", "time"})
+    check("显式喜用五行被保留", d["bazi_basis"]["target_elements"] == ["水", "木"])
+    check("候选名均以姓氏开头", all(x["name"].startswith("张") for x in d["candidates"]))
+    check("候选含分项评分",
+          all(sum(x["score_breakdown"].values()) == x["score_before_cap"]
+              and min(x["score_before_cap"], 100) == x["score"] for x in d["candidates"]))
+    check("候选含音律与风险说明",
+          all(x["sound_notes"] and x["warnings"] for x in d["candidates"]))
+
+    auto = generate_names("林", "2024-06-15 10:30", "女", count=3, style="清雅")
+    check("未指定喜用时明确标注表层补偏",
+          auto["bazi_basis"]["target_source"] == "visible_element_balance"
+          and "不等同于喜用神" in auto["bazi_basis"]["important_note"])
+    check("风格过滤生效", all("清雅" in x["styles"] for x in auto["candidates"]))
+
+    avoided = generate_names("陈", "2024-06-15 10:30", "男", count=20, avoid_chars="远")
+    check("避用字过滤生效", all("远" not in x["given_name"] for x in avoided["candidates"]))
+
+    preferred = generate_names("陈", "2024-06-15 10:30", "女", count=10,
+                               elements="水", preferred_chars="清")
+    check("偏好字加分且总分封顶",
+          any(x["score_breakdown"]["preference_bonus"] == 4 for x in preferred["candidates"])
+          and all(x["score"] <= 100 for x in preferred["candidates"]))
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with_corpus = generate_names("林", "2024-06-15 10:30", "女", count=2,
+                                 corpus_path=os.path.join(root, "knowledge", "07_chinese_naming.md"))
+    check("可选外部语料可加载", with_corpus["corpus"]["loaded_names"] > 0)
+
+    compound = generate_names("欧阳", "2024-06-15 10:30", "女", count=2, style="明朗")
+    check("复姓按完整声调参与音律评分", len(compound["candidates"][0]["tones"]) == 4)
+
+
+# --------------------------------------------------------------------------
 # 黄历
 # --------------------------------------------------------------------------
 def test_huangli():
@@ -233,7 +276,7 @@ def test_fengshui():
 
 
 if __name__ == "__main__":
-    for fn in (test_qimen, test_bazi, test_huangli, test_ziwei, test_fengshui):
+    for fn in (test_qimen, test_bazi, test_name_generator, test_huangli, test_ziwei, test_fengshui):
         try:
             fn()
         except ImportError as exc:
