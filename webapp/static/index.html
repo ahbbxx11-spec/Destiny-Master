@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080a19">
+<title>命理大师 · 星盘工作台</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/results.css">
+<link rel="stylesheet" href="/eastern.css">
+<link rel="stylesheet" href="/reading.css">
+</head>
+<body>
+<div id="space" aria-hidden="true"><canvas id="sky"></canvas><canvas id="drift"></canvas></div>
+<header class="topbar"><div class="bar-inner">
+ <button class="brand" aria-label="命理大师首页" data-act="home"><img alt="" src="/logo.svg"><span>命理大师<small>DESTINY MASTER</small></span></button>
+ <nav id="systems" aria-label="排盘工具"></nav>
+ <div class="top-actions"><button id="history" data-act="history"><i data-ico="history"></i><span>历史记录</span></button><span class="hair"></span>
+ <button class="round" data-act="settings" title="界面设置" aria-label="界面设置"><i data-ico="settings"></i></button></div>
+</div></header>
+<main>
+<div class="workspace" id="workspace">
+ <section id="instrument" aria-label="交互星盘">
+   <div id="stage">
+    <canvas id="dial" aria-hidden="true"></canvas>
+    <div id="signkeys" aria-label="点选十二星座"></div>
+    <div id="star-tip" hidden></div>
+   </div>
+   <div class="instrument-actions">
+    <button data-act="motion" id="motion" class="round" aria-label="暂停动效" title="暂停动效"></button><span class="hair"></span>
+    <span id="drag-hint"><i data-ico="rotate"></i>拖动旋转<span class="dot-divider">·</span>点选星座</span><span class="hair"></span>
+    <button data-act="expand" class="round" id="expand" aria-label="放大星盘" title="放大星盘"><i data-ico="expand"></i></button>
+   </div>
+ </section>
+ <div id="formhost"></div>
+</div>
+<section id="result" hidden aria-live="polite"></section>
+</main>
+<footer><div><span id="signal"></span><span id="engine">正在连接</span><span class="hair"></span><span id="clock"></span></div><div><span>仅供民俗文化研究与娱乐参考</span><span class="hair"></span><button data-act="help"><i data-ico="help"></i>使用说明</button></div></footer>
+<dialog id="popup"><div id="popbody"></div></dialog><div id="notice" role="status" hidden></div>
+<script src="/signs.js"></script>
+<script src="/universe.js"></script>
+<script src="/eastern.js"></script>
+<script src="/western.js"></script>
+<script src="/reading-export.js"></script>
+<script src="/reading.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

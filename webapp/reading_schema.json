@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string"},
+    "summary": {"type": "string"},
+    "sections": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "heading": {"type": "string"},
+          "evidence": {"type": "string"},
+          "analysis": {"type": "string"},
+          "advice": {"type": "string"}
+        },
+        "required": ["heading", "evidence", "analysis", "advice"]
+      }
+    },
+    "limitations": {"type": "string"}
+  },
+  "required": ["title", "summary", "sections", "limitations"]
+}

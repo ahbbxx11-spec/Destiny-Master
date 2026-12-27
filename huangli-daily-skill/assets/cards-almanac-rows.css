@@ -1,0 +1,8 @@
+/* Keep long almanac lists readable by giving each list a full-width row. */
+.cover .do-dont{grid-template-columns:1fr;gap:8px}
+.cover .choice{display:grid;grid-template-columns:110px 1fr;column-gap:16px;align-items:start;padding:10px 16px}
+.cover .choice .label{line-height:1.5}
+.cover .choice .label small{display:block;margin-top:2px;line-height:1.35}
+.cover .choice strong,
+.cover .choice.caution[data-ji-density] strong{margin:0;font-family:var(--sans);font-size:22px;line-height:1.5;word-break:normal;text-wrap:wrap}
+.cover .choice .ji-item{display:inline-block;white-space:nowrap}

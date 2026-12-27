@@ -3,7 +3,7 @@
 
 一次性输出 SKILL.md 排版模板所需的全部字段：农历、节气、十二建星、
 值神黄黑道、宜忌、冲煞、三合六合生肖、吉方煞方、黄道吉时、
-五行穿衣磁场与幸运数字。
+项目配色、配饰与数字灵感（保留旧字段兼容）。
 
 用法:
     python3 huangli-daily-skill/scripts/get_huangli.py [YYYY-MM-DD]
@@ -83,7 +83,7 @@ def _he_shengxiao(day_zhi):
 
 
 def _wuxing_dressing(day_gan):
-    """五行穿衣磁场：以当日天干五行为基准。"""
+    """项目日干五行配色映射，原字段名称保留兼容，不代表现实效果。"""
     today = GAN_WUXING[day_gan]
     best = SHENG_ME[today]          # 生我者为大吉
     good = today                    # 比和者次吉
@@ -100,6 +100,19 @@ def _wuxing_dressing(day_gan):
         "大忌色": WUXING_COLOR[worst],
         "开运配饰": WUXING_ACCESSORY[best],
         "幸运数字": WUXING_NUMBER[best] + WUXING_NUMBER[good],
+    }
+
+
+def _dressing_inspiration(dressing):
+    """发布使用中性标签，避免将旧字段名写成效果承诺。"""
+    return {
+        "性质": "项目自定搭配映射，仅作生活灵感",
+        "依据": "当日日干五行，非个人命局喜用",
+        "日干五行": dressing["当日五行"],
+        "主色": dressing["大吉色"],
+        "搭配色": dressing["次吉色"],
+        "配饰": dressing["开运配饰"],
+        "数字": dressing["幸运数字"],
     }
 
 
@@ -173,6 +186,7 @@ def get_huangli_info(date_str=None):
             "全部黄道吉时": lucky_all,
             "白天黄道吉时": lucky_day,
         },
+        "搭配灵感": _dressing_inspiration(dressing),
         "五行穿衣": dressing,
     }
 

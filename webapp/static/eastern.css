@@ -1,0 +1,150 @@
+/* 排盘结果按所在面板宽度适配，允许并排或全宽展示。 */
+.east-view{
+  --east-aqua:#83e9ff;--east-lilac:#b9acff;--east-sub:#a4b3d1;
+  --east-line:rgba(157,189,249,.16);--east-paper:#edf3ff;
+  --east-surface:rgba(97,134,220,.06);--east-gap:clamp(12px,1.5vw,20px);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--east-gap);
+  container:east / inline-size;width:100%;color:var(--east-paper);font-size:14px;
+  line-height:1.65;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:0;
+}
+.east-view *{box-sizing:border-box;min-width:0}
+.east-view :is(h3,p,dl,dd,ol){margin:0}
+.east-view strong,.east-view b{font-weight:600}
+.east-view small{font-size:12px;line-height:1.6;color:var(--east-sub);font-weight:400}
+.east-info{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;color:#d1ddf4;padding:3px 0}
+.east-info strong{font-size:21px;letter-spacing:.045em;color:var(--east-aqua)}
+.east-info small{margin-left:auto;font-size:13px}
+.east-panel{padding:clamp(17px,2.1cqw,26px);border:1px solid var(--east-line);border-radius:18px;
+  background:linear-gradient(135deg,rgba(25,39,74,.66),rgba(14,19,42,.82));box-shadow:inset 0 1px 0 rgba(194,221,255,.04)}
+.east-cols{display:grid;grid-template-columns:1.42fr 1fr;gap:var(--east-gap)}
+.east-stack{display:grid;gap:var(--east-gap)}
+.east-view .east-title{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:16px;color:var(--east-paper);letter-spacing:.065em;font-weight:600}
+.east-title:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--east-aqua);box-shadow:0 0 13px #64d9fc80}
+.east-title small{margin-left:auto;letter-spacing:.01em;text-align:right}
+.east-view .east-note{font-size:13px;color:var(--east-sub);line-height:1.8}
+.east-view *+.east-note{margin-top:14px}
+.east-kv>div{display:flex;gap:12px;align-items:baseline;padding:10px 0}
+.east-kv>div+div{border-top:1px solid var(--east-line)}
+.east-kv dt{flex:none;color:var(--east-sub);font-size:13px}
+.east-kv dd{flex:auto;text-align:right}
+.east-panel>.east-kv:first-of-type>div:last-child{padding-bottom:0}
+.east-more{margin-top:16px;border-top:1px solid var(--east-line);padding-top:12px}
+.east-more>summary{color:var(--east-aqua);font-size:13px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.east-more>summary::-webkit-details-marker{display:none}
+.east-more>summary::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 5px 4px 0}
+.east-more[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.east-more>summary:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.east-more[open]>summary{margin-bottom:10px}
+.east-tone-0{color:#78ebbc}.east-tone-1{color:#ff947f}.east-tone-2{color:#efbd84}
+.east-tone-3{color:#ffdf83}.east-tone-4{color:#78c3ff}
+
+/* 八字 */
+.east-pillars{width:100%;background:none;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.east-pillars th,.east-pillars td{font-weight:400;padding:9px 1px;text-align:center;line-height:1.75;border:0;border-bottom:1px solid var(--east-line)}
+.east-pillars th{text-align:left;color:var(--east-sub);font-size:13px;width:12%}
+.east-pillars thead td{color:#c8d6f1}
+.east-pillars td:nth-child(4){background:linear-gradient(90deg,#4cd6ff0c,#4cd6ff16,#4cd6ff0c);color:var(--east-aqua)}
+.east-pillars tbody tr:last-child>*{border:0}
+.east-pillars tbody tr:nth-child(4)>*{vertical-align:top}
+.east-symbol{display:inline-flex;gap:4px;align-items:baseline;font:600 clamp(24px,3.4cqw,38px)/1.25 "Songti SC","STSong",serif}
+.east-symbol small{font:400 12px/1 sans-serif;color:inherit}
+.east-wheel{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,26%);align-items:center;gap:6%;margin:0 4%}
+.east-wheel svg{display:block;width:100%;max-width:240px;color:var(--east-aqua);margin:auto;filter:drop-shadow(0 0 12px rgba(73,218,255,.16))}
+.east-wheel span{display:flex;align-items:center;font-size:14px;gap:7px;padding:5px 0}
+.east-wheel span:before{content:"";width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}
+.east-wheel b{margin-left:auto;font-size:16px;color:var(--east-paper)}
+.east-note+.east-kv{margin-top:12px}
+.east-timeline{list-style:none;display:flex;flex-wrap:wrap;gap:4px;padding:0}
+.east-timeline li{display:grid;text-align:center;flex:1 1 96px;padding:10px 2px;align-content:center;gap:6px;border-radius:8px;border:1px solid transparent;background:var(--east-surface)}
+.east-timeline strong{font-size:21px;letter-spacing:.08em}
+.east-timeline span{font-size:12px;color:var(--east-sub)}
+.east-timeline li small{font-size:11px}
+.east-years{display:flex;gap:10px;flex-wrap:wrap}
+.east-years span{border-left:2px solid #8bd8ff77;background:var(--east-surface);padding:9px 14px;flex:1 1 auto;color:#ccd9f2;border-radius:1px 9px 9px 1px;text-align:center}
+.east-years b{color:var(--east-aqua)}
+
+/* 九宫与十二宫 */
+.east-nine,.east-zgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.east-palace,.east-zcell,.east-core{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--east-line);background:var(--east-surface);border-radius:11px;padding:14px 10px}
+.east-palace{text-align:center;line-height:1.4;justify-content:flex-start}
+.east-palace-head{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;font-size:13px}
+.east-palace:not(.east-fly)>small:last-child{margin-top:auto}
+.east-palace>strong{font-size:18px;letter-spacing:.09em}
+.east-palace>span{color:var(--east-lilac)}
+.east-palace b{font-weight:500}
+.east-fly{padding:19px 6px}
+.east-fly>strong{color:#dcf5ff;font:400 clamp(24px,3cqw,35px)/1.1 ui-monospace,monospace;margin:4px 0}
+.east-view .east-current{border-color:#58ddf85e;color:var(--east-aqua);background:radial-gradient(ellipse at 50% 0%,#3186b839,transparent 100%),#05264177;box-shadow:inset 0 0 17px #31acf213}
+.east-zgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.east-zcell{align-items:flex-start;justify-content:flex-start;gap:7px;padding:14px}
+.east-zcell>.east-palace-head{font-size:16px;line-height:1.5}
+.east-zcell>.east-palace-head small{font-size:13px}
+.east-zcell>small:last-child{margin-top:auto}
+.east-stars{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--east-aqua)}
+.east-stars span{display:inline-flex;gap:3px;align-items:center}
+.east-hua{font-size:11px;color:#dfd3ff;background:#9c71fe31;border-radius:4px;line-height:1;padding:3px}
+.east-secondary{color:#c4cfee;font-size:13px}
+.east-core{grid-area:2/2/4/4;border:0;background:radial-gradient(closest-side,#4a60bd31,transparent)}
+.east-core strong{color:var(--east-aqua);font:600 clamp(26px,3.2cqw,36px)/1.6 "Songti SC","STSong",serif;letter-spacing:.15em;text-shadow:0 0 16px #7ad8ff55}
+.east-core small{letter-spacing:.14em;font-size:14px}
+
+/* 起名、黄历 */
+.east-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--east-gap);align-items:start}
+.east-name{display:grid;gap:13px}
+.east-name-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.east-name-top strong{display:block;font:500 28px/1.4 "Songti SC","STSong",serif;letter-spacing:.08em}
+.east-name .east-more{margin:0}
+.east-quote{border-left:2px solid #b3a1f878;color:#d6cfff;padding-left:11px}
+.east-quote small{display:block}
+.east-score{position:relative;display:flex;align-items:center;justify-content:center;width:64px;height:64px;flex:none;color:var(--east-aqua);font-size:19px;line-height:1;gap:2px;font-weight:500}
+.east-score svg{position:absolute;width:100%;height:100%;inset:0;filter:drop-shadow(0 0 4px #63e4ff52)}
+.east-score small{font-size:10px}
+.east-actions>div{display:flex;align-items:flex-start;gap:18px;color:#83edce}
+.east-actions>div+div{border-top:1px solid var(--east-line);margin-top:20px;padding-top:20px;color:#ff9e9b}
+.east-actions>div>div{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:4px;line-height:1.8;color:var(--east-paper);font-size:15px}
+.east-actions strong{border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font:600 22px "Songti SC","STSong",serif;flex:none;border:1px solid currentColor;text-shadow:0 0 14px currentColor}
+.east-swatches{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px;margin-bottom:12px}
+.east-swatches small{width:42px}
+.east-swatches span{display:inline-flex;align-items:center;gap:6px}
+
+@container east (max-width:900px){
+  .east-names{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .east-panel{padding:16px}
+}
+@container east (max-width:775px){
+  .east-cols{grid-template-columns:minmax(0,1fr)}
+  .east-wheel{display:flex;justify-content:center;gap:9%}
+  .east-wheel svg{max-width:205px;margin:0}
+  .east-wheel>div{width:25%}
+  .east-zgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .east-core{grid-area:1/1/2/-1}
+  .east-zcell{padding:11px}
+}
+@container east (max-width:540px){
+  .east-info{gap:1px 12px}.east-info small{margin-left:0}
+  .east-zgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .east-names{grid-template-columns:minmax(0,1fr)}
+  .east-actions>div{gap:12px}
+  .east-actions>div>div{gap:5px 12px;font-size:14px}
+  .east-actions strong{width:30px;height:30px;font-size:18px}
+  .east-palace{padding:9px 4px;gap:3px;font-size:13px}
+  .east-palace-head{font-size:12px;flex-wrap:wrap}
+  .east-nine{gap:4px}
+  .east-palace>strong{font-size:16px}
+  .east-fly>strong{font-size:25px}
+  .east-pillars{font-size:13px}
+  .east-pillars th{font-size:12px}
+  .east-symbol{gap:1px}
+  .east-kv>div{gap:6px}
+  .east-kv dt{flex:0 1 auto;min-width:4.5em;max-width:42%}
+  .east-years span{font-size:13px;padding:8px}
+}
+@container east (max-width:385px){
+  .east-panel{padding:11px;border-radius:12px}
+  .east-pillars th{width:13%}
+  .east-pillars td,.east-pillars small{font-size:12px}
+  .east-zcell>.east-palace-head{font-size:14px}
+  .east-wheel svg{width:62%;margin:0}
+  .east-wheel{margin:0;gap:6%}
+  .east-title small{font-size:11px}
+}

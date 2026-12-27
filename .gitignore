@@ -1,6 +1,31 @@
+# Local environments, credentials and editor state
 venv/
+.venv/
+node_modules/
 __pycache__/
 *.pyc
+.pytest_cache/
 .DS_Store
 .env
+.env.*
+!.env.example
 .learnings/
+.obsidian/
+
+# Local reports, card archives, illustrations and packaged skills
+/output/
+/generated_images/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.zip
+*.skill
+
+# Historical copies of individual issues used as optional writing references
+/huangli-daily-skill/references/*-user-reference.md
+/huangli-daily-skill/references/approved-body.md
+
+# Independently versioned Sites checkout with its own deployment and samples
+/site-release/

@@ -194,6 +194,145 @@ def test_huangli():
           bool(d["五行穿衣"]["大吉色"] and d["五行穿衣"]["幸运数字"]))
     # 癸为水，金生水 -> 大吉属金
     check("五行穿衣取生我者为大吉", d["五行穿衣"]["大吉五行"] == "金", d["五行穿衣"]["大吉五行"])
+    check("输出中性搭配灵感字段",
+          d["搭配灵感"]["主色"] == d["五行穿衣"]["大吉色"]
+          and d["搭配灵感"]["搭配色"] == d["五行穿衣"]["次吉色"])
+
+    from pathlib import Path
+    from render_daily_cards import render_html
+    from render_daily_text import (build_public_sections, render_caption,
+                                   render_notes, validate_inputs)
+
+    d_oct23 = get_huangli_info("2026-10-23")
+    valid_content = {
+        "date": "2026-10-23",
+        "presentation": "sep16",
+        "title": "霜降有暖，日子有盼",
+        "selected_yi": ["交易", "栽种", "祈福"],
+        "opening_paragraphs": ["今日霜降。把手头的小事认真办妥，也给往后的日子留一点期待。"],
+        "actions": [
+            {
+                "title": "让一件闲置继续派上用场",
+                "text": "若家里有正打算转让的闲置，不妨挑一件整理好。",
+                "basis": ["宜·交易"],
+                "nature": "生活提案",
+                "scope": "家中确有闲置且本来打算转让的读者。",
+                "rationale": "交易支持已有闲置转让场景。"
+            }
+        ],
+        "wish": "心愿得偿",
+        "blessing": "愿你手头的小事有好结果，日子安稳。",
+        "tags": ["#10月23日生活指南", "#知宜"],
+        "recent_review": [
+            {"date": "2026-10-20", "decision": "不重复出行与床铺"},
+            {"date": "2026-10-21", "decision": "不重复沐浴护理"},
+            {"date": "2026-10-22", "decision": "不重复亲友家常"}
+        ],
+        "card_layout": "sep18",
+        "card_typography": "clear",
+        "export_scale": 2,
+        "card_copy": {
+            "eyebrow": "今日霜降 · 把小事办妥。",
+            "guide_title": "霜降有暖，日子有盼",
+            "rhythm_label": "从容办事",
+            "rhythm_text": "把一件小事办妥，也留一份期待。",
+            "building_star_tag": "成就落定",
+            "energy_text": {
+                "building_star": ["把接近完成的小事，", "耐心收个尾。"],
+                "deity": ["事情按约定慢慢商量，", "给彼此留一点从容。"]
+            },
+            "zodiac_reminders": {
+                "冲": "把物品情况说清楚，不急着催对方作决定。",
+                "合": "借着“祈福”的好意头，把祝愿送给惦记的人。"
+            },
+            "almanac_labels": {"宜": "今日宜", "忌": "近日忌"}
+        },
+        "card_rationale": {
+            "season": "霜降仅作日期节气信息，不推断气温。",
+            "zodiac": "冲鼠、六合羊、三合虎狗由原始数据拼接。"
+        }
+    }
+    sections = build_public_sections(d_oct23, valid_content)
+    caption_md = render_caption(sections)
+    notes_md = render_notes(d_oct23, valid_content)
+    check("正文生成器输出标题与吉言",
+          "10月23日｜霜降有暖，日子有盼" in caption_md and "今日吉言「心愿得偿」" in caption_md)
+    check("底稿自动汇总卡片栏目依据", "## 卡片栏目与短句依据" in notes_md and "霜降仅作日期节气信息" in notes_md)
+
+    sections["title"] = valid_content["title"]
+    sections["selected_yi"] = valid_content["selected_yi"]
+    sections["card_layout"] = "sep18"
+    sections["card_copy"] = valid_content["card_copy"]
+    css = (Path(root) / "huangli-daily-skill" / "assets" / "cards-sep18.css").read_text(encoding="utf-8")
+    card_html = render_html(sections, d_oct23, css, has_artwork=False)
+    check("卡片HTML生成器输出双卡与版面检查脚本",
+          'id="card-01"' in card_html and 'id="card-02"' in card_html and 'data-action-count="1"' in card_html)
+
+    # 校验拦截：情绪词作吉言
+    bad_wish = dict(valid_content, wish="满心欢喜")
+    try:
+        validate_inputs(d_oct23, bad_wish)
+        check("拦截单纯情绪状态词作吉言", False)
+    except ValueError:
+        check("拦截单纯情绪状态词作吉言", True)
+
+    # 校验拦截：卡片建星标签不在当日释义中
+    bad_tag_copy = dict(valid_content["card_copy"], building_star_tag="无中生有")
+    try:
+        validate_inputs(d_oct23, dict(valid_content, card_copy=bad_tag_copy))
+        check("拦截非当日释义的卡片建星标签", False)
+    except ValueError:
+        check("拦截非当日释义的卡片建星标签", True)
+
+    # 校验拦截：强限制词（馀事勿取）遗漏
+    d_oct18 = get_huangli_info("2026-10-18")
+    missing_limit = dict(valid_content, date="2026-10-18", selected_yi=["祭祀"],
+                         recent_review=[{"date": "2026-10-17", "decision": "去重"}],
+                         card_copy=dict(valid_content["card_copy"], building_star_tag="平常"))
+    try:
+        validate_inputs(d_oct18, missing_limit)
+        check("拦截宜项节选遗漏强限制词", False)
+    except ValueError:
+        check("拦截宜项节选遗漏强限制词", True)
+
+    # 自定义穿搭句校验与超长忌项自适应
+    custom_cp = dict(valid_content, color_prose="衣着可选棕色或咖啡色作主调，搭配一件白色上衣，清爽自在。")
+    check("支持自定义自然穿搭段落", "清爽自在" in build_public_sections(d_oct23, custom_cp)["color_prose"])
+    try:
+        validate_inputs(d_oct23, dict(valid_content, color_prose="穿黄色大吉开运招财"))
+        check("拦截含运势承诺词的自定义穿搭句", False)
+    except ValueError:
+        check("拦截含运势承诺词的自定义穿搭句", True)
+
+    import json
+    from tempfile import TemporaryDirectory
+    from render_daily_text import validate_cross_issue_uniqueness
+
+    # 构造上一期，避免依赖本机的历史归档或碰巧因标题、吉言重复而通过。
+    with TemporaryDirectory() as tmp:
+        previous = Path(tmp) / "2026-10-24"
+        previous.mkdir()
+        (previous / "daily-content.json").write_text(json.dumps({
+            "date": previous.name, "card_copy": {"rhythm_label": "从容有序"},
+        }), encoding="utf-8")
+        current = dict(valid_content, date="2026-10-25",
+                       card_copy=dict(valid_content["card_copy"], rhythm_label="从容自在"))
+        try:
+            validate_cross_issue_uniqueness(Path(tmp) / current["date"], current)
+        except ValueError as exc:
+            check("拦截连续两期相同的节奏词前缀", "节奏词前缀「从容」" in str(exc), str(exc))
+        else:
+            check("拦截连续两期相同的节奏词前缀", False)
+
+    d_nov14 = get_huangli_info("2026-11-14")
+    nov14_sections = dict(
+        sections,
+        date="2026-11-14",
+        selected_yi=d_nov14["宜忌"]["宜"][:2],
+        card_copy=dict(sections["card_copy"], building_star_tag=None),
+    )
+    nov14_html = render_html(nov14_sections, d_nov14, css, has_artwork=False)
+    check("12项以上忌项自动标注extreme紧凑样式", 'data-ji-density="extreme"' in nov14_html)
 
 
 # --------------------------------------------------------------------------

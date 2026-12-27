@@ -1,0 +1,4 @@
+interface:
+  display_name: "西方占星 · 本命与合盘"
+  short_description: "排本命盘和双人比较盘，查看上升、十二宫、相位及四元素分布"
+  default_prompt: "请用 $western-astrology-skill 排一张本命盘，展示上升、十二宫、主要相位和四元素分布。"

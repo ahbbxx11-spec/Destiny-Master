@@ -1,26 +1,55 @@
-# 每日黄历推送技能 (Huangli Daily Skill)
+# 每日生活指南
 
-这是一个专为 AI Agent（如 Claude Code, Antigravity）设计的黄历播报与排版技能包。它能够通过调用本地环境的 `lunar-python` 库，精准获取每日的黄历宜忌、冲煞、十二建星与五行穿衣指南，并自动生成极简、干练且充满情绪价值的文字排版卡片。
+使用本地 `lunar-python` 获取黄历字段，再由 Agent 区分原始条目、项目约定与生活提案，生成每日正文及按需制作的高清卡片。
 
-## 🌟 功能特色
-- **极简结构排版**：告别繁琐杂乱的 Emoji 堆砌，采用无表情符号的纯文字结构化排版，一目了然。
-- **高情绪价值**：将传统的黄黑道与建星转化为现代人易于接纳的高情商生活建议。
-- **本地精准推演**：自带 Python 脚本提取 `lunar-python` 核心数据，保护隐私，不依赖外部付费 API。
-- **完美适配自动化**：可配合 Agent 的 `/schedule` 定时命令，实现自动查询与推送（如推送至微信、钉钉等）。
+## 文件职责
 
-## 📦 包含内容
-- `SKILL.md`：核心指令与模板文件，定义了提取黄历数据及最终生成的极简排版规则。SKILL.md 中明确要求 Agent **必须先运行下方脚本**再排版，并给出模板变量与 JSON 字段的对应表。
-- `scripts/get_huangli.py`：数据提取脚本，调用 `lunar-python` 以 JSON 输出模板所需的全部字段——农历与节气、十二建星及释义、值神与黄黑道、宜忌、相冲/六合/三合生肖、煞方与喜神财神福神方位、黄道吉时（含白天时段过滤）、五行穿衣磁场与幸运数字。
+- `SKILL.md`：取数、写作、核验与交付入口。
+- `scripts/get_huangli.py`：输出日期、宜忌、冲合、吉时、方位及项目配色映射。
+- `references/action-priority.md`：宜忌优先级、日况排序和生活提案边界。
+- `references/body-writing.md`：正文栏目分工、去重要求及卡片内容组织。
+- `references/outfit-illustration.md` 说明穿搭插画的构图和处理步骤。叙述版与完整栏目版的往期参考稿仅保存在本机，克隆后可直接按 `references/body-writing.md` 写作。
+- `scripts/render_daily_text.py`：支持 `--init` 一键初始化日期目录与近期避重摘要；统一校验正文与卡片配置，生成发布正文（`captions.md`）与依据底稿（`editorial-notes.md`），并支持 `--check` 一致性核对。
+- `scripts/render_daily_cards.py`、`scripts/render_cards.js` 与 `assets/*.css`：从同一份内容生成两张竖版卡片 HTML（支持 `--check` 核对），按 `export_scale: 2` 导出 `2160×2880` 高清 PNG，自动完成页面版面检查、PNG 尾部完整性校验与 `verification.json` 记录生成。
+- `CHANGELOG.md`：记录黄历技能规范、脚本管线、背景画方案与历史归档的历次修改。
+
+项目内运行：
 
 ```bash
-python3 huangli-daily-skill/scripts/get_huangli.py 2026-07-28   # 指定日期
-python3 huangli-daily-skill/scripts/get_huangli.py              # 取今日
+./venv/bin/python3 huangli-daily-skill/scripts/get_huangli.py 2026-10-25
 ```
 
-> 依赖：`pip install lunar-python`。
-> 注意「十二建星」（建除十二神）与「值神」（黄黑道十二神）是两个不同概念，脚本分别以 `今日能量.十二建星` 与 `今日能量.值神` 输出，请勿混用。
+独立安装时，使用安装了 `lunar-python` 的解释器运行技能目录下的脚本。黄历取数使用本地脚本；放假、调休、天气等现实信息另查相应来源。
 
-## 🚀 如何安装使用
-1. 下载仓库中的 `huangli-daily-skill.skill` 技能包文件。
-2. 将该文件拖入或安装到你的 AI Agent 环境中。
-3. 直接对你的 Agent 发送指令：“帮我生成明天的黄历专属文字卡片” 或通过 `/schedule` 设定每日定时推送即可。
+## 正文与卡片来源
+
+默认采用用户最新确认的组合：
+- **正文默认采用叙述版（`presentation: "sep16"`）**：一句日历建星值神信息、自然生活寄语开场（不直接照搬“馀事勿取”做首句）、一至三条常见且可选的生活提案、配色灵感、白天吉时参考、今日吉言及一句祝福。若指定完整栏目版，则设为 `presentation: "current"`。
+- **卡片默认采用高清双卡版（`card_layout: "sep18"`、`card_typography: "clear"`、`export_scale: 2`）**：第一张呈现今日节奏、建星值神、宜忌（节选宜项 + 完整忌项）、白天吉时、生肖冲合提醒、吉神方位及吉言祝福；第二张呈现同一组生活提案与穿搭灵感。
+- **背景画与视觉方案**：当前主力方案为宋式庭院水彩底图（`background.png`）；其他独立矢量背景提案（暖金窗影 `window-light`、案头器物 `still-life`、远山水纹 `distant-hills` 等）归档于 `output/design/`，详见 `output/design/README.md`。
+
+当月项目产物保存在 `output/social/YYYY-MM-DD/`，往月历史产物按月归档于 `output/social/YYYY-MM/YYYY-MM-DD/`（如 `output/social/2026-08/`、`output/social/2026-09/`）。`daily-content.json` 为共同编辑内容，`captions.md` 为生成的发布文案，`huangli.json` 为原始取数，`editorial-notes.md` 为生成的依据底稿（含提案依据、近三篇比较与卡片短句依据）。只要正文时不自动制图；需要卡片时从同一份定稿提取。
+
+起稿前可先运行 `--init` 初始化目录并查看近期避重清单，完成 `daily-content.json` 后运行生成与核对：
+
+```bash
+./venv/bin/python3 huangli-daily-skill/scripts/render_daily_text.py output/social/YYYY-MM-DD --init
+./venv/bin/python3 huangli-daily-skill/scripts/render_daily_text.py output/social/YYYY-MM-DD
+./venv/bin/python3 huangli-daily-skill/scripts/render_daily_text.py output/social/YYYY-MM-DD --check
+```
+
+需要卡片时，先核对正文，再运行：
+
+```bash
+./venv/bin/python3 huangli-daily-skill/scripts/render_daily_cards.py output/social/YYYY-MM-DD
+./venv/bin/python3 huangli-daily-skill/scripts/render_daily_cards.py output/social/YYYY-MM-DD --check
+node huangli-daily-skill/scripts/render_cards.js output/social/YYYY-MM-DD
+```
+
+若日期目录尚未放置 `background.png` 且未显式设置 `use_background: false`，`render_daily_cards.py` 在 `sep18` 版式下会自动从相邻近期目录复用同源庭院背景图。图片导出为 `MM-DD-card-01.png` 与 `MM-DD-card-02.png`（默认 `2160×2880`），并自动更新 `verification.json`；交付前仍须逐张目视检查。
+
+## 维护与安装
+
+本项目的 `huangli-daily-skill/` 是本地修改的来源。更新后同步已安装技能的入口、脚本和参考文件，并重新打包项目根目录的 `huangli-daily-skill.skill`，避免规则与数据格式不一致。打包内容限本目录的技能文件，不包含每日产物和缓存。
+
+安装时导入 `.skill` 文件或挂载技能目录即可。是否定时生成或对外发布由具体任务授权决定。

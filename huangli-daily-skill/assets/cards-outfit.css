@@ -1,0 +1,23 @@
+    /* 穿搭插画版第二张卡（outfit）：提案按内容自然高度，下方放插画、搭配句与色点。 */
+    .ji-item{white-space:nowrap}
+    .guide.has-outfit .actions{gap:12px;margin-top:12px}
+    .guide.has-outfit .action,
+    .guide.has-outfit[data-action-count] .action{min-height:0;padding:16px 26px 16px 120px;display:block}
+    .guide.has-outfit .action::before,
+    .guide.has-outfit[data-action-count] .action::before{top:18px;transform:none;font-size:60px}
+    .guide.has-outfit .audience{color:var(--slate);font-size:18px;font-weight:700;letter-spacing:.06em}
+    .guide.has-outfit .action h3,
+    .guide.has-outfit[data-action-count] .action h3{margin-top:4px;font-size:28px;line-height:1.3}
+    .guide.has-outfit .action p,
+    .guide.has-outfit[data-action-count] .action p{margin-top:6px;font-size:21px;line-height:1.5}
+    .guide.has-outfit .wear{margin-top:16px;padding-top:12px}
+    .guide.has-outfit .wear-head span:last-child{color:var(--muted)}
+    .outfit-art{display:block;width:100%;height:318px;object-fit:contain;margin-top:6px}
+    .guide.has-outfit[data-action-count="1"] .outfit-art{height:460px}
+    .guide.has-outfit[data-action-count="2"] .outfit-art{height:400px}
+    .outfit-formula{margin-top:8px;text-align:center;color:var(--ink);font:600 24px/1.45 var(--serif)}
+    .color-dots{display:flex;justify-content:center;gap:34px;margin-top:10px;color:var(--muted);font-size:19px}
+    .color-dots span{display:inline-flex;align-items:center;gap:6px}
+    .color-dots b{margin-right:4px;color:var(--slate);font-weight:700}
+    .color-dots i{display:inline-block;width:18px;height:18px;margin-left:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+    .guide.has-outfit .wear-meta{justify-content:center;gap:40px;margin-top:8px}

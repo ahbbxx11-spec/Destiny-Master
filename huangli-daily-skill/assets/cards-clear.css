@@ -1,0 +1,26 @@
+/* Clear text variant: preserve the layout; strengthen small-text contrast and weight. */
+:root{--ink:#352f27;--muted:#4e4941;--slate:#465e69;--gold:#8e6525;--rust:#98503d;--serif:"Songti SC",serif;--sans:"PingFang SC",sans-serif}
+body{font-family:var(--sans);font-weight:500;font-synthesis:none}
+.top,.badge{font-weight:500}
+.section,.guide-kicker,.wear-head{font-weight:600}
+.cover .calendar{font-size:22px;line-height:1.5}
+.cover .energy p{font-size:22px;line-height:1.45;font-weight:500}
+.cover .tag{font-size:18px;font-weight:500;padding:4px 7px}
+.cover .choice .label{font-size:20px;font-weight:600}
+.cover .choice .label small{font-size:18px}
+.cover .choice strong{font-family:var(--sans);font-size:22px;line-height:1.5;font-weight:500;word-break:keep-all;text-wrap:balance}
+.cover .time{font-size:24px;line-height:1.3;padding:10px 4px;font-weight:500}
+.cover .time small{margin-top:5px;font-size:18px;line-height:1.3;color:var(--muted)}
+.cover .zodiac-item h3{font-size:20px;font-weight:600}
+.cover .zodiac .zodiac-item p{font-size:21px;line-height:1.5;font-weight:500}
+.cover .meta{font-size:20px;line-height:1.5}
+.cover .meta b{font-weight:500}
+.cover .wish p{font-size:21px;line-height:1.5;font-weight:500}
+.footer,.footer span:last-child{font-size:19px;line-height:1.5;font-weight:500}
+.guide .action p{font-size:26px;line-height:1.55;font-weight:500}
+.guide .wear-head,.guide .wear-head span:last-child{font-size:22px}
+.guide .swatch{font-size:22px;font-weight:600}
+.guide .wear-tip,.guide .wear-meta{font-size:23px;line-height:1.5;font-weight:500}
+.guide .wear-meta b{font-weight:500}
+.cover .choice.caution[data-ji-density="high"] strong{font-size:19px;line-height:1.38}
+.cover .choice.caution[data-ji-density="extreme"] strong{font-size:17px;line-height:1.32}
