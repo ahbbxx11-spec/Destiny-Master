@@ -4,7 +4,7 @@
 用法:
     python3 scripts/test_engines.py
 
-只依赖 lunar-python；紫微部分若未安装 py-iztro 会自动跳过。
+紫微端到端测试需要 py-iztro、Pydantic 和 Node.js，未安装 py-iztro 时跳过。
 """
 
 import os
@@ -347,14 +347,18 @@ def test_ziwei():
     check("22:xx 为亥时 index 11", hour_to_time_index(22) == 11)
     check("23:xx 为晚子时 index 12（不可回绕为 0）", hour_to_time_index(23) == 12)
 
+    from importlib.util import find_spec
     from ziwei_calc import calculate_ziwei
+    if find_spec("py_iztro") is None:
+        SKIPPED.append("紫微端到端（未安装 py-iztro）")
+        print("  SKIP  紫微端到端排盘（未安装 py-iztro）")
+        return
     try:
         d = calculate_ziwei("1990-05-04 14:30", "男")
-    except Exception:
-        SKIPPED.append("紫微端到端（py-iztro 环境不可用）")
-        print("  SKIP  紫微端到端排盘（py-iztro 环境不可用）")
+    except ValueError as exc:
+        check("紫微端到端排盘", False, str(exc))
         return
-    check("端到端排盘返回 success", d["status"] == "success")
+    check("紫微端到端返回完整十二宫", d["status"] == "success" and len(d["chart"]["palaces"]) == 12)
 
 
 # --------------------------------------------------------------------------

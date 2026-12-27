@@ -76,7 +76,7 @@ python3 scripts/name_generator.py "<姓氏>" "<YYYY-MM-DD HH:MM>" "<男|女>" \
 
 * 所有命令均**在项目根目录执行**，脚本路径相对项目根目录。
 * 解释器统一使用 `python3`。若你使用独立虚拟环境，请将下文的 `python3` 替换为该环境的解释器路径。
-* 依赖：`pip install -r scripts/requirements.txt`（`lunar-python`、`py-iztro`）。
+* 用 `python3 -m pip install -r scripts/requirements.txt` 安装 Python 依赖。紫微斗数另需本机安装 Node.js，可用 `node --version` 检查。
 
 ## 核心工作流 (执行顺序)
 

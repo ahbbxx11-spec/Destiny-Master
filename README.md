@@ -12,7 +12,7 @@ Destiny Master 是一套面向 Agent 的传统命理、生活指南和西方占�
 ./venv/bin/python3 -B webapp/server.py --open
 ```
 
-工作台仅监听本机。若默认端口被占用，可加 `--port 0` 使用系统分配的端口。使用项目虚拟环境和 `scripts/requirements.txt` 中的依赖，紫微十二宫另需 Node.js。网页通过独立的 Node 进程执行 py-iztro 随包提供的脚本，再用其数据模型校验结果。页面无需前端构建工具。
+工作台仅监听本机。若默认端口被占用，可加 `--port 0` 使用系统分配的端口。使用项目虚拟环境和 `scripts/requirements.txt` 中的依赖，紫微十二宫另需 Node.js。页面无需前端构建工具。
 
 - 首页粒子图可以旋转、放大、暂停和点选十二星座。选择「查看示例」可直接查看当前模块的实算结果。首页动画为装饰示意，实际盘面在提交后显示。
 - 西方占星支持本命盘、双人比较盘、相位筛选和离线 HTML 报告。出生城市可按中文、拼音或英文检索。城市名录使用 [GeoNames 地名数据](webapp/cities.md)，可在高级设置中修正参考坐标与时区。
@@ -113,7 +113,9 @@ Destiny-Master/
 └── scripts/                      # 核心底层算法引擎
     ├── bazi_calc.py              # 八字（含藏干、十神、大运、流年）
     ├── name_generator.py         # 中文姓名生成、评分与可选语料查重
-    ├── ziwei_calc.py             # 紫微斗数
+    ├── ziwei_calc.py             # 紫微斗数命令行与工作台共用入口
+    ├── ziwei.js                  # 独立 Node.js 进程运行 iztro
+    ├── ziwei_schema.py           # 校验十二宫字段与星曜数据
     ├── qimen_calc.py             # 奇门遁甲九宫排盘（拆补法定局 + 转盘法）
     ├── fengshui_calc.py          # 八宅命卦、宅卦与流年飞星
     ├── test_engines.py           # 排盘引擎与黄历管线回归测试
@@ -158,7 +160,18 @@ pip install -r scripts/requirements.txt
 ```bash
 python3 scripts/test_engines.py
 ```
-覆盖奇门定局与九宫排盘（含 1080 组「局 × 时辰」自洽性校验）、八字大运顺逆、中文取名与过滤、黄历字段完整性、紫微时辰索引，以及风水坐方解析、性别校验与流年飞星。未安装 `py-iztro` 时紫微端到端用例会自动跳过。
+覆盖奇门定局与九宫排盘（含 1080 组「局 × 时辰」自洽性校验）、八字大运顺逆、中文取名与过滤、黄历字段完整性、紫微时辰索引和十二宫，以及风水坐方解析、性别校验与流年飞星。未安装 `py-iztro` 时，上述脚本会跳过紫微端到端用例。
+
+### 紫微斗数
+
+命令行与工作台都需要本机安装 Node.js，运行 `node --version` 可检查命令是否可用。安装 Python 依赖后即可排盘，无需另装 npm 包。
+
+```bash
+python3 scripts/ziwei_calc.py "1990-05-04 14:30" 男
+python3 scripts/test_ziwei.py
+```
+
+排盘脚本在独立 Node.js 进程中调用 `py-iztro` 自带的 iztro，用项目的 Pydantic 模型核对返回字段和十二宫索引，避开导入 PythonMonkey 时可能出现的进程退出。成功时输出含 `input` 与 `chart` 的 JSON。参数错误、缺少依赖或排盘失败时，输出含 `status: "error"` 和 `message` 的 JSON 并以状态码 1 退出。
 
 ### 西方星座与四元素
 

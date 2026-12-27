@@ -1,7 +1,8 @@
 # 八字、奇门、黄历及西方热带太阳星座换座的历法底座
 lunar-python
-# 紫微斗数排盘（仅 ziwei_calc.py 需要；缺失时其余引擎仍可正常运行）
-py-iztro
+# 紫微斗数使用该版本内置的 iztro 2.4.4，另需本机安装 Node.js。
+py-iztro==0.1.1
+pydantic>=2.10.6,<3
 # 西方占星本命盘与比较盘，Moshier 算法无需另装星历数据文件
 pyswisseph==2.10.3.2
 tzdata; sys_platform == "win32"
